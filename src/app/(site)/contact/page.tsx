@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactForm } from "@/components/ContactForm";
+import { InlineEditButton } from "@/components/InlineEditContext";
 import { RichText } from "@/components/RichText";
 import { SocialIcon } from "@/components/SocialIcon";
 import { createFormToken } from "@/lib/formGuard";
@@ -51,9 +52,14 @@ export default async function ContactPage({
     <div>
       <section className="border-b border-line">
         <div className="mx-auto max-w-6xl px-5 py-14 md:px-8 md:py-20">
-          {contact.eyebrow ? (
-            <p className="text-xs tracking-[0.22em] text-muted uppercase">{contact.eyebrow}</p>
-          ) : null}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            {contact.eyebrow ? (
+              <p className="text-xs tracking-[0.22em] text-muted uppercase">{contact.eyebrow}</p>
+            ) : (
+              <span />
+            )}
+            <InlineEditButton target={{ type: "contact-part", part: "heading" }} label="Edit header" />
+          </div>
           <div className="mt-4 flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between sm:gap-10 lg:gap-14">
             <div className="min-w-0 flex-1">
               <h1 className="max-w-3xl font-serif text-3xl tracking-tight sm:text-4xl md:text-5xl">{contact.title}</h1>
@@ -82,7 +88,10 @@ export default async function ContactPage({
         <div className="grid gap-12 lg:grid-cols-12 lg:items-start">
           <div className="space-y-10 lg:col-span-5">
             <div>
-              <h2 className="font-serif text-2xl tracking-tight">Direct</h2>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="font-serif text-2xl tracking-tight">Direct</h2>
+                <InlineEditButton target={{ type: "contact-part", part: "details" }} label="Edit details" />
+              </div>
               <div className="mt-5 h-px w-16 bg-line" />
               <dl className="mt-8 space-y-4 text-sm">
                 <div>
@@ -120,7 +129,10 @@ export default async function ContactPage({
 
             {contact.socialLinks.length > 0 ? (
               <div>
-                <h2 className="font-serif text-2xl tracking-tight">Social</h2>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="font-serif text-2xl tracking-tight">Social</h2>
+                  <InlineEditButton target={{ type: "contact-part", part: "social" }} label="Edit social" />
+                </div>
                 <div className="mt-5 h-px w-16 bg-line" />
                 <ul className="mt-8 flex flex-wrap gap-5">
                   {contact.socialLinks.map((link) => (
@@ -170,7 +182,8 @@ export default async function ContactPage({
                 <>
                   <h2 className="font-serif text-2xl tracking-tight">Send a message</h2>
                   <p className="mt-3 text-sm text-muted">
-                    Your message is emailed to the studio at {contact.email}. For urgent requests, email directly.
+                    Submitting opens a prefilled email to {contact.email} in your email app. For urgent requests, email
+                    directly.
                   </p>
 
                   {inquiryPiece ? (
@@ -199,6 +212,7 @@ export default async function ContactPage({
                     token={createFormToken()}
                     artworkId={artworkId && inquiryPiece ? artworkId : undefined}
                     seriesSlug={seriesSlug && inquirySeries ? seriesSlug : undefined}
+                    inquiryLabel={inquiryPiece?.title ?? inquirySeries?.title ?? undefined}
                     defaultMessage={defaultMessage}
                   />
                 </>

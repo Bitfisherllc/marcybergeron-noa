@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ExhibitionPriceGate } from "@/components/ExhibitionPriceGate";
 import { GalleryIndexCards } from "@/components/GalleryIndexCards";
+import { InlineEditButton } from "@/components/InlineEditContext";
 import { ProseMarkdown } from "@/components/ProseMarkdown";
 import { RichText } from "@/components/RichText";
 import { StatementSlideshow } from "@/components/StatementSlideshow";
@@ -52,7 +53,10 @@ export default async function ExhibitionsPage({
 
   const intro = (
     <>
-      <p className="text-xs tracking-[0.22em] text-muted uppercase">Exhibitions</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-xs tracking-[0.22em] text-muted uppercase">Exhibitions</p>
+        <InlineEditButton target={{ type: "series", seriesId: parent.id }} label="Edit page" />
+      </div>
       <h1 className="mt-4 max-w-3xl font-serif text-4xl tracking-tight md:text-5xl">{parent.title}</h1>
       <ExhibitionPriceGate returnTo="/exhibitions" signedIn={showPrices} error={sp.prices === "1"} />
       {excerpt ? (

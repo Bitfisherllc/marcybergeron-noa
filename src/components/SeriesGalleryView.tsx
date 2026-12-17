@@ -9,6 +9,8 @@ import { Breadcrumbs, type Crumb } from "@/components/Breadcrumbs";
 import { ExhibitionPriceGate } from "@/components/ExhibitionPriceGate";
 import { GalleryIndexCards } from "@/components/GalleryIndexCards";
 import { GalleryLightboxProvider, GalleryLightboxTrigger } from "@/components/GalleryLightbox";
+import { InlineEditButton } from "@/components/InlineEditContext";
+import { InlineGalleryGrid } from "@/components/InlineGalleryGrid";
 import { IntrinsicGalleryImage } from "@/components/IntrinsicGalleryImage";
 import { ProseMarkdown } from "@/components/ProseMarkdown";
 import { RichText } from "@/components/RichText";
@@ -214,17 +216,23 @@ export async function SeriesGalleryView({
   const measure = heroSlideshow ? "" : "max-w-3xl";
   const intro = (
     <>
-      <p className="text-xs tracking-[0.22em] text-muted uppercase">
-        {isStudioGallery
-          ? "Studio"
-          : variant === "private"
-            ? "Private gallery"
-            : isExhibition
-              ? "Exhibition"
-              : isChildSeries
-                ? "Series"
-                : "Portfolio"}
-      </p>
+      <div className={`flex flex-wrap items-center justify-between gap-3 ${measure}`}>
+        <p className="text-xs tracking-[0.22em] text-muted uppercase">
+          {isStudioGallery
+            ? "Studio"
+            : variant === "private"
+              ? "Private gallery"
+              : isExhibition
+                ? "Exhibition"
+                : isChildSeries
+                  ? "Series"
+                  : "Portfolio"}
+        </p>
+        <InlineEditButton
+          target={{ type: "series", seriesId: s.id }}
+          label={isExhibition ? "Edit exhibition" : isChildSeries ? "Edit series" : "Edit gallery"}
+        />
+      </div>
       <h1 className={`mt-4 ${measure} font-serif text-4xl tracking-tight md:text-5xl`}>{s.title}</h1>
       {publicExcerpt ? (
         <RichText content={publicExcerpt} className={`mt-6 ${measure} text-base leading-relaxed text-muted`} />
@@ -282,17 +290,28 @@ export async function SeriesGalleryView({
             {isOcwOverview ? (
               seriesList
             ) : (
-              <>
-                <h2 className="font-serif text-3xl tracking-tight">{s.title}</h2>
-                <p className="mt-3 max-w-prose text-sm leading-relaxed text-muted">
-                  Click an image to view it larger, with title and details.
-                </p>
-                {isExhibition && visiblePieces.some((p) => p.price != null) ? (
-                  <ExhibitionPriceGate returnTo={pageHref} signedIn={showPrices} error={priceLoginError} />
-                ) : null}
-                <div className="mt-12 grid grid-cols-1 items-start gap-8 md:grid-cols-2 lg:grid-cols-3">
-                  {gridPieces.map((p) => (
-                    <figure key={p.id} className={p.hidden ? "opacity-60" : undefined}>
+              <InlineGalleryGrid
+                seriesId={s.id}
+                heading={s.title}
+                subtitle="Click an image to view it larger, with title and details."
+                headerExtra={
+                  isExhibition && visiblePieces.some((p) => p.price != null) ? (
+                    <ExhibitionPriceGate returnTo={pageHref} signedIn={showPrices} error={priceLoginError} />
+                  ) : null
+                }
+                items={gridPieces.map((p) => ({
+                  id: p.id,
+                  title: p.title,
+                  node: (
+                    <figure className={`relative ${p.hidden ? "opacity-60" : ""}`.trim()}>
+                      {!manageOnPage ? (
+                        <InlineEditButton
+                          target={{ type: "artwork", artworkId: p.id }}
+                          label="Edit"
+                          variant="overlay"
+                          className="absolute top-3 right-3 z-10"
+                        />
+                      ) : null}
                       <GalleryLightboxTrigger
                         index={lightboxByArtworkId.get(p.id) ?? 0}
                         label={`Enlarge: ${p.title}`}
@@ -339,9 +358,9 @@ export async function SeriesGalleryView({
                         />
                       ) : null}
                     </figure>
-                  ))}
-                </div>
-              </>
+                  ),
+                }))}
+              />
             )}
           </div>
         </section>

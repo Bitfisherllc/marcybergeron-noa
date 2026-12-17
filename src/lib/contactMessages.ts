@@ -15,3 +15,8 @@ export const countContactMessages = cache(async (): Promise<number> => {
     .where(isNull(contactMessage.readAt));
   return Number(row?.value ?? 0);
 });
+
+export const countAllContactMessages = cache(async (): Promise<number> => {
+  const [row] = await getDb().select({ value: count() }).from(contactMessage);
+  return Number(row?.value ?? 0);
+});

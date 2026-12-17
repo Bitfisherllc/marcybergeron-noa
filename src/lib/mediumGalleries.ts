@@ -1,5 +1,8 @@
 /** Portfolio galleries — slug matches the public name and URL (`/art/[slug]`). */
 import type { Series } from "@/db";
+import type { AboutSectionKey } from "@/lib/aboutDefaults";
+import type { AboutSectionResolved } from "@/lib/aboutPage";
+import { ABOUT_SUBPAGES, aboutSubpageHref, aboutSubpageTitle } from "@/lib/aboutSubpages";
 import { artSeriesHref } from "@/lib/routeSlug";
 
 export const MEDIUM_GALLERY_SLUGS = [
@@ -100,11 +103,17 @@ export function portfolioNavDropdownItems(galleries: Series[]): { href: string; 
   return publicPortfolioGalleries(galleries).map((s) => ({ href: artSeriesHref(s.slug), label: s.title }));
 }
 
-export function aboutNavDropdownItems(): { href: string; label: string }[] {
-  return [
-    { href: "/about", label: "About Marcy" },
-    { href: artSeriesHref(STUDIO_GALLERY_SLUG), label: "The Studio" },
-  ];
+export function aboutNavDropdownItems(
+  sections?: Partial<Record<AboutSectionKey, AboutSectionResolved>>,
+): { href: string; label: string }[] {
+  return ABOUT_SUBPAGES.map((subpage) => ({
+    href: aboutSubpageHref(subpage.slug),
+    label: aboutSubpageTitle(subpage, sections),
+  }));
+}
+
+export function aboutStudioNavItem(): { href: string; label: string } {
+  return { href: artSeriesHref(STUDIO_GALLERY_SLUG), label: "The Studio" };
 }
 
 /** Resolve stored medium assignment, including legacy rows that only used `series_id`. */

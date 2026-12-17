@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { ABOUT_SUBPAGES, aboutSubpageHref } from "@/lib/aboutSubpages";
 import { listChildSeries, listExhibitions, listMediumGalleries, listPublishedPosts } from "@/lib/queries";
 import { postPublicHref } from "@/lib/postKind";
 import { SITE_URL } from "@/lib/site";
@@ -34,6 +35,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: s.updatedAt,
     })),
     { url: `${SITE_URL}/about`, lastModified: new Date() },
+    ...ABOUT_SUBPAGES.map((p) => ({
+      url: `${SITE_URL}${aboutSubpageHref(p.slug)}`,
+      lastModified: new Date(),
+    })),
     { url: `${SITE_URL}/exhibitions`, lastModified: new Date() },
     ...exhibitions.map((s) => ({
       url: `${SITE_URL}/exhibitions/${encodeURIComponent(s.slug)}`,

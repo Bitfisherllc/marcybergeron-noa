@@ -4,10 +4,14 @@ import { AdminWorkshopsNavItem } from "@/components/AdminOnly";
 import { SiteMobileMenu } from "@/components/SiteMobileMenu";
 import { SocialIcon } from "@/components/SocialIcon";
 import type { Series } from "@/db";
+import type { AboutSectionKey } from "@/lib/aboutDefaults";
+import { getResolvedAboutSections, type AboutSectionResolved } from "@/lib/aboutPage";
+import { ABOUT_SUBPAGES, aboutSubpageTitle } from "@/lib/aboutSubpages";
 import { getSiteContact } from "@/lib/contactPage";
 import { listMediumGalleries } from "@/lib/queries";
 import {
   aboutNavDropdownItems,
+  aboutStudioNavItem,
   isStudioGallerySlug,
   portfolioNavDropdownItems,
   publicPortfolioGalleries,
@@ -111,21 +115,33 @@ type HeaderNav = {
   portfolio: { href: string; overviewLabel: string; items: NavItem[] };
   /** `null` while Workshops are hidden from visitors (shown client-side to a signed-in admin). */
   workshops: NavItem | null;
-  about: { href: string; items: NavItem[] };
+  about: { href: string; overviewLabel: string; items: NavItem[]; trailingItems?: NavItem[] };
   links: readonly NavItem[];
 };
 
-function publicNav(galleries: Series[], workshopsPublic: boolean): HeaderNav {
+function publicNav(
+  galleries: Series[],
+  workshopsPublic: boolean,
+  aboutSections: Record<AboutSectionKey, AboutSectionResolved>,
+): HeaderNav {
   return {
     portfolio: { href: "/medium", overviewLabel: "View portfolio", items: portfolioNavDropdownItems(galleries) },
     workshops: workshopsPublic ? workshopsLink : null,
-    about: { href: "/about", items: aboutNavDropdownItems() },
+    about: {
+      href: "/about",
+      overviewLabel: "About Marcy",
+      items: aboutNavDropdownItems(aboutSections),
+      trailingItems: [aboutStudioNavItem()],
+    },
     links: navLinks,
   };
 }
 
 /** Same menu, but every item opens the admin screen for that page. */
-function adminNav(galleries: Series[]): HeaderNav {
+function adminNav(
+  galleries: Series[],
+  aboutSections: Record<AboutSectionKey, AboutSectionResolved>,
+): HeaderNav {
   const studio = galleries.find((s) => isStudioGallerySlug(s.slug));
   return {
     home: { href: "/admin/home", label: "Home" },
@@ -137,10 +153,12 @@ function adminNav(galleries: Series[]): HeaderNav {
     workshops: { href: "/admin/workshops", label: "Workshops" },
     about: {
       href: "/admin/about",
-      items: [
-        { href: "/admin/about", label: "About Marcy" },
-        ...(studio ? [{ href: `/admin/series/${studio.id}`, label: "The Studio" }] : []),
-      ],
+      overviewLabel: "About Marcy",
+      items: ABOUT_SUBPAGES.map((subpage) => ({
+        href: `/admin/about#about-section-${subpage.section}`,
+        label: aboutSubpageTitle(subpage, aboutSections),
+      })),
+      trailingItems: studio ? [{ href: `/admin/series/${studio.id}`, label: "The Studio" }] : undefined,
     },
     links: [
       { href: "/admin/exhibitions", label: "Exhibitions" },
@@ -151,12 +169,15 @@ function adminNav(galleries: Series[]): HeaderNav {
 }
 
 export async function SiteHeader({ admin = false }: { admin?: boolean }) {
-  const [portfolioGalleries, contact, workshopsPublic] = await Promise.all([
+  const [portfolioGalleries, contact, workshopsPublic, aboutSections] = await Promise.all([
     listMediumGalleries(),
     getSiteContact(),
     admin ? true : getWorkshopsPublic(),
+    getResolvedAboutSections(),
   ]);
-  const nav = admin ? adminNav(portfolioGalleries) : publicNav(portfolioGalleries, workshopsPublic);
+  const nav = admin
+    ? adminNav(portfolioGalleries, aboutSections)
+    : publicNav(portfolioGalleries, workshopsPublic, aboutSections);
 
   return (
     <header className="border-b border-line bg-paper">
@@ -228,7 +249,13 @@ export async function SiteHeader({ admin = false }: { admin?: boolean }) {
             )}
             <li className="group relative">
               <NavDropdownLink href={nav.about.href} label="About" />
-              <NavDropdownPanel ariaLabel="About" items={nav.about.items} />
+              <NavDropdownPanel
+                ariaLabel="About"
+                overviewHref={nav.about.href}
+                overviewLabel={nav.about.overviewLabel}
+                items={nav.about.items}
+                trailingItems={nav.about.trailingItems}
+              />
             </li>
             {nav.links.map((l) => (
               <li key={l.href}>
@@ -259,7 +286,10 @@ export async function SiteHeader({ admin = false }: { admin?: boolean }) {
           portfolioHref={nav.portfolio.href}
           portfolioOverviewLabel={nav.portfolio.overviewLabel}
           portfolioItems={nav.portfolio.items}
+          aboutHref={nav.about.href}
+          aboutOverviewLabel={nav.about.overviewLabel}
           aboutItems={nav.about.items}
+          aboutTrailingItems={nav.about.trailingItems}
           workshopsLink={nav.workshops}
           navLinks={nav.links}
           socialLinks={contact.socialLinks}

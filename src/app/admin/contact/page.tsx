@@ -20,8 +20,8 @@ export default async function AdminContactPage() {
       <div>
         <h1 className="font-serif text-3xl tracking-tight">Contact messages</h1>
         <p className="mt-3 max-w-prose text-sm leading-relaxed text-muted">
-          Messages from the public contact form. Each submission is saved here and emailed to {CONTACT.email} when
-          Microsoft 365 SMTP is configured.
+          Complete record of every contact form submission. Submitting also opens a prefilled email to {CONTACT.email}{" "}
+          in the visitor’s email app.
         </p>
       </div>
 

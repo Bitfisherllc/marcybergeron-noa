@@ -15,3 +15,8 @@ export const countWorkshopInquiries = cache(async (): Promise<number> => {
     .where(isNull(workshopInquiry.readAt));
   return Number(row?.value ?? 0);
 });
+
+export const countAllWorkshopInquiries = cache(async (): Promise<number> => {
+  const [row] = await getDb().select({ value: count() }).from(workshopInquiry);
+  return Number(row?.value ?? 0);
+});

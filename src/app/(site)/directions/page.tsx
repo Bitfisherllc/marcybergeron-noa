@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { InlineEditButton } from "@/components/InlineEditContext";
 import { RichText } from "@/components/RichText";
 import { StudioDirectionsLinks, StudioLocationPanel } from "@/components/StudioDirectionsClient";
 import { getSiteContact } from "@/lib/contactPage";
@@ -29,9 +30,14 @@ export default async function DirectionsPage() {
             ]}
             className="mb-8"
           />
-          {contact.directionsEyebrow ? (
-            <p className="text-xs tracking-[0.22em] text-muted uppercase">{contact.directionsEyebrow}</p>
-          ) : null}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            {contact.directionsEyebrow ? (
+              <p className="text-xs tracking-[0.22em] text-muted uppercase">{contact.directionsEyebrow}</p>
+            ) : (
+              <span />
+            )}
+            <InlineEditButton target={{ type: "contact-part", part: "directions" }} label="Edit directions" />
+          </div>
           <h1 className="mt-4 font-serif text-4xl tracking-tight md:text-5xl">{contact.directionsTitle}</h1>
           <address className="mt-6 space-y-1 text-sm not-italic leading-relaxed text-muted">
             {contact.studioLines.map((l, i) => (

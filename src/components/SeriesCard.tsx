@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Series } from "@/db";
+import { InlineEditButton } from "@/components/InlineEditContext";
 import { RichText } from "@/components/RichText";
 import { SITE_IMAGE_QUALITY } from "@/lib/imageQuality";
 import { artSeriesHref } from "@/lib/routeSlug";
@@ -18,7 +19,13 @@ export function SeriesCard({
   portfolioType?: string | null;
 }) {
   return (
-    <article className="group flex flex-col border border-line bg-white/40">
+    <article className="group relative flex flex-col border border-line bg-white/40">
+      <InlineEditButton
+        target={{ type: "series", seriesId: s.id }}
+        label="Edit"
+        variant="overlay"
+        className="absolute top-3 right-3 z-10"
+      />
       <Link href={artSeriesHref(s.slug)} className="focus-ring block">
         <div className="relative aspect-[4/3] overflow-hidden bg-black/[0.03]">
           <Image

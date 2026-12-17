@@ -4,6 +4,7 @@ import type { Post, PostGalleryImage } from "@/db";
 import { BlogPostGalleryLightbox } from "@/components/BlogPostGalleryLightbox";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { HomeJournalSlider } from "@/components/HomeJournalSlider";
+import { InlineEditButton } from "@/components/InlineEditContext";
 import { PostArticleGallery } from "@/components/PostArticleGallery";
 import { ProseMarkdown } from "@/components/ProseMarkdown";
 import { formatPostDate, postCategoryLine } from "@/lib/postDisplay";
@@ -50,7 +51,13 @@ export function PostArticleView({
             ]}
             className="mb-8"
           />
-          <p className="text-xs tracking-[0.22em] text-muted uppercase">{p.category}</p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs tracking-[0.22em] text-muted uppercase">{p.category}</p>
+            <InlineEditButton
+              target={{ type: "post", postId: p.id }}
+              label={kind === "workshop" ? "Edit workshop" : "Edit post"}
+            />
+          </div>
           <h1 className="mt-4 max-w-3xl font-serif text-4xl tracking-tight md:text-5xl">{p.title}</h1>
           {kind === "workshop" ? (
             <div className="mt-6 max-w-2xl space-y-4">

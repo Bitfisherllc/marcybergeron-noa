@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Post, PostCategory } from "@/db";
+import { InlineEditButton } from "@/components/InlineEditContext";
 import { PostCategoryNav } from "@/components/PostCategoryNav";
 import { RichText } from "@/components/RichText";
 import { postCategoryLine } from "@/lib/postDisplay";
@@ -33,7 +34,10 @@ export function PostIndexView({
     <div>
       <section className="border-b border-line">
         <div className="mx-auto max-w-6xl px-5 py-14 md:px-8 md:py-20">
-          <p className="text-xs tracking-[0.22em] text-muted uppercase">{eyebrow}</p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs tracking-[0.22em] text-muted uppercase">{eyebrow}</p>
+            <InlineEditButton target={{ type: "post-index", kind }} label="Edit header" />
+          </div>
           <h1 className="mt-4 max-w-3xl font-serif text-4xl tracking-tight md:text-5xl">{heading}</h1>
           {intro.trim() ? (
             <RichText content={intro} className="mt-6 max-w-2xl text-base leading-relaxed text-muted" />
@@ -54,7 +58,13 @@ export function PostIndexView({
             {visible.map((p) => {
               const href = postPublicHref(kind, p.slug);
               return (
-                <article key={p.id} className="border border-line bg-white/35">
+                <article key={p.id} className="relative border border-line bg-white/35">
+                  <InlineEditButton
+                    target={{ type: "post", postId: p.id }}
+                    label={kind === "workshop" ? "Edit workshop" : "Edit post"}
+                    variant="overlay"
+                    className="absolute top-3 right-3 z-10"
+                  />
                   <div className="grid gap-0 md:grid-cols-12">
                     <Link
                       href={href}

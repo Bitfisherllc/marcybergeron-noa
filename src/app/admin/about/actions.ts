@@ -1,11 +1,12 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { aboutPortrait, aboutSection } from "@/db/schema";
 import { getDb } from "@/db";
 import { ABOUT_SECTION_KEYS, type AboutSectionKey } from "@/lib/aboutDefaults";
+import { CACHE_TAGS } from "@/lib/cacheConfig";
 import { readExistingImageField } from "@/lib/resolveAdminImage";
 import { saveUpload } from "@/lib/save-upload";
 
@@ -38,7 +39,8 @@ export async function saveAboutSectionAction(formData: FormData) {
       set: { eyebrow, title, body, updatedAt: t },
     });
 
-  revalidatePath("/about");
+  updateTag(CACHE_TAGS.site);
+  revalidatePath("/about", "layout");
   redirect(`/admin/about?saved=${encodeURIComponent(key)}`);
 }
 
@@ -79,7 +81,8 @@ export async function saveAboutPortraitAction(formData: FormData) {
     }
   }
 
-  revalidatePath("/about");
+  updateTag(CACHE_TAGS.site);
+  revalidatePath("/about", "layout");
   redirect("/admin/about?saved=portrait");
 }
 
@@ -137,6 +140,7 @@ export async function saveAboutAllAction(formData: FormData) {
     }
   }
 
-  revalidatePath("/about");
+  updateTag(CACHE_TAGS.site);
+  revalidatePath("/about", "layout");
   redirect("/admin/about?saved=1");
 }

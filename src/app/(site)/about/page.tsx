@@ -1,53 +1,47 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { InlineEditButton } from "@/components/InlineEditContext";
 import { ProseMarkdown } from "@/components/ProseMarkdown";
 import { RichText } from "@/components/RichText";
+import { getResolvedAboutPortrait, getResolvedAboutSections } from "@/lib/aboutPage";
+import {
+  ABOUT_SUBPAGES,
+  aboutSectionExcerpt,
+  aboutSubpageHref,
+  aboutSubpageTitle,
+} from "@/lib/aboutSubpages";
+import { SITE_IMAGE_QUALITY } from "@/lib/imageQuality";
+import { STUDIO_GALLERY_SLUG } from "@/lib/mediumGalleries";
 import { artSeriesHref } from "@/lib/routeSlug";
 import { SITE_URL } from "@/lib/site";
-import { SITE_IMAGE_QUALITY } from "@/lib/imageQuality";
-import { getResolvedAboutPortrait, getResolvedAboutSection } from "@/lib/aboutPage";
 
 export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "About Marcy Bergeron-Noa",
   description:
-    "Biography, artist statement, education, exhibitions, and affiliations for abstract painter Marcy Bergeron-Noa.",
+    "Biography, artist statement, resume, selected exhibitions, affiliations, and studio for abstract painter Marcy Bergeron-Noa.",
   alternates: { canonical: `${SITE_URL}/about` },
 };
 
-function AboutBlock({ title, content }: { title: string; content: string }) {
-  return (
-    <div>
-      <h2 className="font-serif text-3xl tracking-tight">{title}</h2>
-      <div className="mt-5 h-px w-16 bg-line" />
-      <div className="mt-8">
-        <ProseMarkdown content={content} />
-      </div>
-    </div>
-  );
-}
-
 export default async function AboutPage() {
-  const [hero, artistStatement, biography, education, exhibitions, affiliations, studio, portrait] = await Promise.all([
-    getResolvedAboutSection("hero"),
-    getResolvedAboutSection("artist_statement"),
-    getResolvedAboutSection("biography"),
-    getResolvedAboutSection("education"),
-    getResolvedAboutSection("exhibitions"),
-    getResolvedAboutSection("affiliations"),
-    getResolvedAboutSection("studio"),
-    getResolvedAboutPortrait(),
-  ]);
+  const [sections, portrait] = await Promise.all([getResolvedAboutSections(), getResolvedAboutPortrait()]);
+  const hero = sections.hero;
+  const studio = sections.studio;
 
   return (
     <div>
       <section className="border-b border-line">
         <div className="mx-auto max-w-6xl px-5 py-14 md:px-8 md:py-20">
-          {hero.eyebrow ? (
-            <p className="text-xs tracking-[0.22em] text-muted uppercase">{hero.eyebrow}</p>
-          ) : null}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            {hero.eyebrow ? (
+              <p className="text-xs tracking-[0.22em] text-muted uppercase">{hero.eyebrow}</p>
+            ) : (
+              <span />
+            )}
+            <InlineEditButton target={{ type: "about-section", section: "hero" }} label="Edit header" />
+          </div>
           <h1 className="mt-4 max-w-3xl font-serif text-4xl tracking-tight md:text-5xl">{hero.title}</h1>
           {hero.body ? (
             <RichText content={hero.body} className="mt-6 max-w-2xl text-base leading-relaxed text-muted" />
@@ -68,26 +62,56 @@ export default async function AboutPage() {
                 sizes="(max-width: 1024px) 100vw, 40vw"
                 priority
               />
+              <InlineEditButton
+                target={{ type: "about-portrait" }}
+                label="Edit portrait"
+                variant="overlay"
+                className="absolute top-3 right-3 z-10"
+              />
             </div>
             <Link
-              href={artSeriesHref("The Studio")}
+              href={artSeriesHref(STUDIO_GALLERY_SLUG)}
               className="focus-ring mt-6 inline-flex w-full items-center justify-center border border-line bg-transparent px-5 py-3 text-xs tracking-[0.18em] text-ink uppercase transition-colors hover:bg-black/[0.03]"
             >
               View The Studio →
             </Link>
-          </div>
-          <div className="space-y-12 lg:col-span-7">
-            <AboutBlock title={artistStatement.title} content={artistStatement.body} />
-            <AboutBlock title={biography.title} content={biography.body} />
-            <AboutBlock title={education.title} content={education.body} />
-            <AboutBlock title={exhibitions.title} content={exhibitions.body} />
-            <AboutBlock title={affiliations.title} content={affiliations.body} />
-            <div className="border-t border-line pt-10 text-sm leading-relaxed text-muted">
-              <div className="font-medium text-ink">{studio.title}</div>
+
+            <div className="mt-10 border-t border-line pt-8 text-sm leading-relaxed text-muted">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="font-medium text-ink">{studio.title}</div>
+                <InlineEditButton target={{ type: "about-section", section: "studio" }} label="Edit" />
+              </div>
               <div className="mt-3">
                 <ProseMarkdown content={studio.body} />
               </div>
             </div>
+          </div>
+
+          <div className="divide-y divide-line border-y border-line lg:col-span-7">
+            {ABOUT_SUBPAGES.map((subpage) => {
+              const section = sections[subpage.section];
+              const title = aboutSubpageTitle(subpage, sections);
+              const excerpt = aboutSectionExcerpt(section.body);
+              const href = aboutSubpageHref(subpage.slug);
+              return (
+                <div key={subpage.slug} className="py-8 first:pt-2 last:pb-2">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h2 className="font-serif text-2xl tracking-tight md:text-3xl">
+                      <Link href={href} className="transition-colors hover:text-ink/75 focus-ring rounded-sm">
+                        {title}
+                      </Link>
+                    </h2>
+                    <InlineEditButton target={{ type: "about-section", section: subpage.section }} label="Edit" />
+                  </div>
+                  {excerpt ? <p className="mt-3 max-w-prose text-sm leading-relaxed text-muted">{excerpt}</p> : null}
+                  <div className="mt-4">
+                    <Link href={href} className="link-quiet text-sm tracking-wide">
+                      Read {title.toLowerCase()} →
+                    </Link>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>

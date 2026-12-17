@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { artwork, post, series } from "@/db/schema";
 import { getDb } from "@/db";
 import { normalizeAdminPath, resolveLiveViewTargetSync, type AdminEditTarget } from "@/lib/adminEditTarget";
+import { getAboutSubpageBySlug } from "@/lib/aboutSubpages";
 import { isMediumGallerySlug } from "@/lib/mediumGalleries";
 import { exhibitionPublicHref, EXHIBITIONS_PARENT_SLUG, isExhibitionsParentSlug } from "@/lib/exhibitions";
 import { postPublicHref } from "@/lib/postKind";
@@ -20,6 +21,12 @@ export async function resolveAdminEditTarget(pathname: string): Promise<AdminEdi
 
   if (path === "/") return { href: "/admin/home", label: "Edit home page" };
   if (path === "/about") return { href: "/admin/about", label: "Edit about page" };
+  const aboutSubMatch = path.match(/^\/about\/([^/]+)$/);
+  if (aboutSubMatch) {
+    const sub = getAboutSubpageBySlug(decodeURIComponent(aboutSubMatch[1]!));
+    if (sub) return { href: `/admin/about#about-section-${sub.section}`, label: "Edit about section" };
+    return { href: "/admin/about", label: "Edit about page" };
+  }
   if (path === "/art" || path === "/art/all-work" || path === "/medium" || path === "/series") {
     return { href: "/admin/series", label: "Edit galleries" };
   }

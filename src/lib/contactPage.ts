@@ -40,7 +40,7 @@ async function getSiteContactUncached(): Promise<SiteContact> {
   }
 }
 
-export const getSiteContact = unstable_cache(getSiteContactUncached, ["site-contact", "v1"], {
+export const getSiteContact = unstable_cache(getSiteContactUncached, ["site-contact", "v2"], {
   revalidate: SITE_REVALIDATE_SECONDS,
   tags: [CACHE_TAGS.site],
 });

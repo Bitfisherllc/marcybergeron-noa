@@ -123,7 +123,10 @@ export function SiteMobileMenu({
   portfolioHref = "/medium",
   portfolioOverviewLabel = "View portfolio",
   portfolioItems,
+  aboutHref = "/about",
+  aboutOverviewLabel = "About Marcy",
   aboutItems,
+  aboutTrailingItems,
   workshopsLink,
   navLinks,
   socialLinks,
@@ -132,7 +135,10 @@ export function SiteMobileMenu({
   portfolioHref?: string;
   portfolioOverviewLabel?: string;
   portfolioItems: NavItem[];
+  aboutHref?: string;
+  aboutOverviewLabel?: string;
   aboutItems: NavItem[];
+  aboutTrailingItems?: NavItem[];
   workshopsLink: NavItem | null;
   navLinks: readonly NavItem[];
   socialLinks: SocialLink[];
@@ -245,7 +251,10 @@ export function SiteMobileMenu({
           )}
           <MobileNavSection
             title="About"
+            overviewHref={aboutHref}
+            overviewLabel={aboutOverviewLabel}
             items={aboutItems}
+            trailingItems={aboutTrailingItems}
             expanded={Boolean(expanded.about)}
             onToggle={() => toggleSection("about")}
             onNavigate={close}

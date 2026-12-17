@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { GalleryListingImage } from "@/components/GalleryListingImage";
+import { InlineEditButton } from "@/components/InlineEditContext";
 import { RichText } from "@/components/RichText";
 import { publicGalleryExcerpt } from "@/lib/galleryCopy";
 
@@ -22,7 +23,13 @@ export function GalleryIndexCards({ cards, cta }: { cards: GalleryIndexCard[]; c
       {cards.map((card) => {
         const excerpt = publicGalleryExcerpt(card.excerpt);
         return (
-        <article key={card.id} className="group flex flex-col border border-line bg-white/40">
+        <article key={card.id} className="group relative flex flex-col border border-line bg-white/40">
+          <InlineEditButton
+            target={{ type: "series", seriesId: card.id }}
+            label="Edit"
+            variant="overlay"
+            className="absolute top-3 right-3 z-10"
+          />
           <Link href={card.href} className="focus-ring flex flex-1 flex-col">
             <GalleryListingImage
               galleryId={card.id}

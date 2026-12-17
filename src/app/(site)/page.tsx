@@ -5,6 +5,7 @@ import { GalleryLightboxProvider, GalleryLightboxTrigger } from "@/components/Ga
 import { HeroSlideshow } from "@/components/HeroSlideshow";
 import { HomeJournalSlider } from "@/components/HomeJournalSlider";
 import { HomeMarkdown } from "@/components/HomeMarkdown";
+import { InlineEditButton, InlineEditLink } from "@/components/InlineEditContext";
 import { RichText } from "@/components/RichText";
 import { SeriesCard } from "@/components/SeriesCard";
 import { getPublicHomePayload } from "@/lib/homePage";
@@ -71,9 +72,14 @@ export default async function HomePage() {
           >
             {showHeroText ? (
               <div className="order-2 md:order-1">
-                {hero.eyebrow ? (
-                  <p className="text-xs tracking-[0.22em] text-muted uppercase">{hero.eyebrow}</p>
-                ) : null}
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  {hero.eyebrow ? (
+                    <p className="text-xs tracking-[0.22em] text-muted uppercase">{hero.eyebrow}</p>
+                  ) : (
+                    <span />
+                  )}
+                  <InlineEditButton target={{ type: "home-section", section: "hero" }} label="Edit hero" />
+                </div>
                 <h1 className="mt-4 font-serif text-4xl leading-[1.05] tracking-tight md:text-5xl">{hero.title}</h1>
                 <RichText content={hero.body} className="mt-6 max-w-prose text-base leading-relaxed text-muted" />
                 <div className="mt-8 flex flex-wrap gap-4">
@@ -87,7 +93,13 @@ export default async function HomePage() {
               </div>
             ) : null}
             {showSlideshow ? (
-              <div className={`order-1 md:order-2 ${showHeroText ? "" : "mx-auto w-full max-w-2xl"}`}>
+              <div className={`relative order-1 md:order-2 ${showHeroText ? "" : "mx-auto w-full max-w-2xl"}`}>
+                <InlineEditLink
+                  href="/admin/home#home-slideshow"
+                  label="Edit slideshow"
+                  variant="overlay"
+                  className="absolute top-3 right-3 z-10"
+                />
                 <HeroSlideshow slides={heroSlides} />
               </div>
             ) : null}
@@ -101,6 +113,9 @@ export default async function HomePage() {
             <h2 className="font-serif text-3xl tracking-tight">{featuredSec.title}</h2>
             <div className="mx-auto mt-5 h-px w-16 bg-line" />
             <RichText content={featuredSec.body} className="mt-6 text-sm leading-relaxed text-muted" />
+            <div className="mt-4 flex justify-center">
+              <InlineEditButton target={{ type: "home-section", section: "featured_series" }} label="Edit section" />
+            </div>
           </div>
           <div className="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
             {featuredSeries.map((s) => (
@@ -121,7 +136,10 @@ export default async function HomePage() {
           <div className="mx-auto max-w-6xl px-5 py-16 md:px-8 md:py-20">
             <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
               <div>
-                <h2 className="font-serif text-3xl tracking-tight">{journalSec.title}</h2>
+                <div className="flex flex-wrap items-center gap-3">
+                  <h2 className="font-serif text-3xl tracking-tight">{journalSec.title}</h2>
+                  <InlineEditButton target={{ type: "home-section", section: "journal" }} label="Edit section" />
+                </div>
                 <RichText content={journalSec.body} className="mt-3 max-w-prose text-sm leading-relaxed text-muted" />
               </div>
               <Link href="/news" className="link-quiet shrink-0 text-sm tracking-wide">
@@ -146,7 +164,10 @@ export default async function HomePage() {
                 height={1254}
                 className="mb-6 h-[6.75rem] w-auto max-w-[16.5rem] object-contain brightness-0 sm:mb-8 sm:h-[7.5rem] sm:max-w-[19.5rem]"
               />
-              <h2 className="font-serif text-3xl tracking-tight">{artistSec.title}</h2>
+              <div className="flex flex-wrap items-center gap-3">
+                <h2 className="font-serif text-3xl tracking-tight">{artistSec.title}</h2>
+                <InlineEditButton target={{ type: "home-section", section: "artist_words" }} label="Edit section" />
+              </div>
               <div className="mt-5 h-px w-16 bg-line" />
               <div className="mt-8 flex flex-wrap gap-4">
                 <Link
@@ -185,7 +206,10 @@ export default async function HomePage() {
       {selectedSec.visible && selectedPicks.length > 0 ? (
         <section className="mx-auto max-w-6xl px-5 py-16 md:px-8 md:py-20">
           <div>
-            <h2 className="font-serif text-3xl tracking-tight">{selectedSec.title}</h2>
+            <div className="flex flex-wrap items-center gap-3">
+              <h2 className="font-serif text-3xl tracking-tight">{selectedSec.title}</h2>
+              <InlineEditButton target={{ type: "home-section", section: "selected_works" }} label="Edit section" />
+            </div>
             <RichText content={selectedSec.body} className="mt-3 max-w-prose text-sm leading-relaxed text-muted" />
           </div>
           <GalleryLightboxProvider
@@ -202,7 +226,13 @@ export default async function HomePage() {
           >
             <div className="mt-10 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
               {selectedPicks.map(({ piece }, index) => (
-                <figure key={piece.id} className="border border-line bg-white/30 p-4">
+                <figure key={piece.id} className="relative border border-line bg-white/30 p-4">
+                  <InlineEditButton
+                    target={{ type: "artwork", artworkId: piece.id }}
+                    label="Edit painting"
+                    variant="overlay"
+                    className="absolute top-6 right-6 z-10"
+                  />
                   <GalleryLightboxTrigger index={index} label="Enlarge image">
                     <div className="relative aspect-[3/4] overflow-hidden bg-black/[0.03]">
                       <Image
